@@ -1,0 +1,6 @@
+{
+  "name": "Central de Comando Diária",
+  "description": "Aplicativo mobile-first para gerenciar a rotina de prospecção e vendas de sites para salões de beleza, barbearias e estúdios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
