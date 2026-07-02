@@ -4,7 +4,8 @@ import HomeTab from '@/components/home';
 import CRMTab from '@/components/crm';
 import ToolsTab from '@/components/tools';
 import MetricsTab from '@/components/metrics';
-import { CheckSquare, Kanban, Wrench, BarChart3 } from 'lucide-react';
+import MuralTab from '@/components/mural';
+import { CheckSquare, Kanban, Wrench, BarChart3, Flame } from 'lucide-react';
 
 export default function App() {
   const [hasStarted, setHasStarted] = useState(false);
@@ -41,6 +42,7 @@ export default function App() {
         {activeTab === 'crm' && <CRMTab />}
         {activeTab === 'tools' && <ToolsTab />}
         {activeTab === 'metrics' && <MetricsTab />}
+        {activeTab === 'mural' && <MuralTab />}
       </div>
 
       <div className="absolute bottom-0 w-full h-[72px] bg-gray-950/90 backdrop-blur-md border-t border-gray-900 flex justify-around items-center px-2 z-50 pb-2 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
@@ -48,6 +50,7 @@ export default function App() {
         <NavBtn tab="crm" current={activeTab} set={setActiveTab} icon={<Kanban className="w-5 h-5"/>} label="Pipeline" />
         <NavBtn tab="tools" current={activeTab} set={setActiveTab} icon={<Wrench className="w-5 h-5"/>} label="Ferramentas" />
         <NavBtn tab="metrics" current={activeTab} set={setActiveTab} icon={<BarChart3 className="w-5 h-5"/>} label="Métricas" />
+        <NavBtn tab="mural" current={activeTab} set={setActiveTab} icon={<Flame className="w-5 h-5"/>} label="Mural" />
       </div>
     </div>
   );

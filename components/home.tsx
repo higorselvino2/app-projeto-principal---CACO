@@ -1,30 +1,45 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocalStorage } from '@/lib/use-local-storage';
-import { CheckCircle2, Circle, Target } from 'lucide-react';
+import { CheckCircle2, Circle, Target, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 
-const TASKS_14_DIAS = [
-  "Dias 1-2: Montar lista de 15-20 alvos (Google Maps + Insta)",
-  "Dias 2-4: Preparar 2-3 exemplos de portfólio genérico",
-  "Dias 3-5: Montar prévia personalizada dos 5 primeiros",
-  "Dias 5-7: Enviar 'Mensagem 1' para os 5 primeiros",
-  "Dias 8-10: Follow-up 1 + qualificar mais 5 alvos",
-  "Dias 10-14: Nova leva de 5 prospects + follow-up 2"
+const PLANO_14_DIAS = [
+  { day: 1, title: "Dia 1: Pesquisa e Qualificação", tasks: ["Definir área de atuação e pesquisar no Google Maps.", "Listar 15 alvos na Planilha de Rastreio.", "Passar os 15 pelo Checklist de Qualificação."] },
+  { day: 2, title: "Dia 2: Preparação de Base", tasks: ["Criar/configurar WhatsApp Business (Catálogo e Respostas).", "Preparar 2 exemplos de portfólio genérico.", "Atualizar CRM com os contatos qualificados."] },
+  { day: 3, title: "Dia 3: Prévias (Parte 1)", tasks: ["Montar prévia personalizada para o Alvo 1.", "Montar prévia personalizada para o Alvo 2."] },
+  { day: 4, title: "Dia 4: Prévias (Parte 2)", tasks: ["Montar prévia personalizada para o Alvo 3.", "Montar prévia personalizada para o Alvo 4.", "Montar prévia personalizada para o Alvo 5."] },
+  { day: 5, title: "Dia 5: Abordagem", tasks: ["Enviar 'Mensagem 1' (com link) para os 5 primeiros alvos.", "Arrastar cards no CRM para 'Mensagem 1 enviada'.", "Qualificar +5 alvos novos e adicionar na planilha."] },
+  { day: 6, title: "Dia 6: Novas Prévias", tasks: ["Montar prévia personalizada para Alvo 6.", "Montar prévia personalizada para Alvo 7.", "Montar prévia personalizada para Alvo 8."] },
+  { day: 7, title: "Dia 7: Follow-up & Envio", tasks: ["Enviar Follow-up 1 para quem não respondeu da leva 1.", "Enviar 'Mensagem 1' para os alvos 6, 7 e 8.", "Atualizar CRM."] },
+  { day: 8, title: "Dia 8: Volume", tasks: ["Montar prévia para Alvo 9 e 10.", "Enviar 'Mensagem 1' para Alvo 9 e 10.", "Qualificar +5 alvos novos e adicionar na planilha."] },
+  { day: 9, title: "Dia 9: Últimas Tentativas", tasks: ["Enviar Follow-up 2 (última tentativa) para leva 1.", "Enviar Follow-up 1 para leva 2.", "Atualizar CRM (fechados ou não converteu)."] },
+  { day: 10, title: "Dia 10: Prévias Leva 3", tasks: ["Montar prévias para alvos 11, 12 e 13."] },
+  { day: 11, title: "Dia 11: Prévias e Envios", tasks: ["Montar prévias para alvos 14 e 15.", "Enviar 'Mensagem 1' para alvos 11 a 15."] },
+  { day: 12, title: "Dia 12: Acompanhamento", tasks: ["Enviar Follow-up 2 para leva 2.", "Enviar Follow-up 1 para leva 3."] },
+  { day: 13, title: "Dia 13: Quebra de Objeções", tasks: ["Responder interessados, quebrar objeções.", "Marcar calls ou enviar resumos por escrito se pedirem."] },
+  { day: 14, title: "Dia 14: Fechamento", tasks: ["Enviar Follow-up 2 para leva 3.", "Preencher a aba de 'Métricas da Semana'.", "Avaliar resultados: ajustar scripts ou qualificação se necessário."] }
 ];
 
-const TASKS_CONTINUA = [
-  "Qualificar 5 a 8 novos alvos na semana.",
-  "Enviar 'Mensagem 1' para os novos alvos.",
-  "Fazer os follow-ups agendados.",
-  "Montar prévias personalizadas para os que responderam.",
-  "Revisar métricas semanais."
+const ROTINA_CONTINUA = [
+  { day: 1, title: "Segunda-feira", tasks: ["Qualificar 5 a 8 novos alvos.", "Montar 2 prévias personalizadas para os melhores."] },
+  { day: 2, title: "Terça-feira", tasks: ["Montar mais 2 ou 3 prévias personalizadas.", "Enviar 'Mensagem 1' para os alvos da semana."] },
+  { day: 3, title: "Quarta-feira", tasks: ["Fazer Follow-up 1 dos envios de terça.", "Responder mensagens e quebrar objeções."] },
+  { day: 4, title: "Quinta-feira", tasks: ["Fazer Follow-up 2 (última tentativa) dos contatos da semana anterior.", "Revisar CRM (Mover para Pausado ou Não Converteu)."] },
+  { day: 5, title: "Sexta-feira", tasks: ["Preencher Métricas da Semana.", "Organizar a lista e contatos para a próxima segunda."] }
 ];
 
 export default function HomeTab() {
-  const [completed, setCompleted, isMounted] = useLocalStorage<string[]>('daily_tasks_keys', []);
-  const [fase, setFase] = useLocalStorage<'14dias' | 'continua'>('fase_atual', '14dias');
+  const [completed, setCompleted, isMounted] = useLocalStorage<string[]>('daily_tasks_keys_v2', []);
+  const [fase, setFase] = useLocalStorage<'14dias' | 'continua'>('fase_atual_v2', '14dias');
+  
+  // Control the active day being viewed
+  const [activeDayIndex, setActiveDayIndex] = useLocalStorage<number>('active_day_index', 0);
 
   if (!isMounted) return null;
+
+  const currentPlan = fase === '14dias' ? PLANO_14_DIAS : ROTINA_CONTINUA;
+  const currentDayData = currentPlan[activeDayIndex] || currentPlan[0];
+  const maxDays = currentPlan.length;
 
   const toggleTask = (taskKey: string) => {
     if (completed.includes(taskKey)) {
@@ -34,33 +49,73 @@ export default function HomeTab() {
     }
   };
 
-  const tasksToShow = fase === '14dias' ? TASKS_14_DIAS : TASKS_CONTINUA;
-  const prefix = fase === '14dias' ? '14d_' : 'cont_';
+  const nextDay = () => {
+    if (activeDayIndex < maxDays - 1) setActiveDayIndex(activeDayIndex + 1);
+  };
+
+  const prevDay = () => {
+    if (activeDayIndex > 0) setActiveDayIndex(activeDayIndex - 1);
+  };
+
+  const prefix = fase === '14dias' ? `14d_day${currentDayData.day}_` : `cont_day${currentDayData.day}_`;
 
   return (
-    <div className="p-6 pb-20">
-      <div className="bg-gray-900 border border-gray-800 text-white p-5 rounded-2xl shadow-lg mb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-4 opacity-5"><Target className="w-24 h-24" /></div>
-        <div className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-2">Meta da Quinzena</div>
-        <div className="font-semibold text-[15px] leading-snug relative z-10 pr-4 text-gray-100">
-          "Fechar o 1º cliente a partir de 15-20 contatos qualificados"
+    <div className="p-6 pb-20 bg-gray-950 min-h-full">
+      <div className="flex items-center justify-between mb-8">
+        <h2 className="text-xl font-bold text-gray-100 tracking-tight">O que fazer hoje</h2>
+        <div className="bg-gray-900 border border-gray-800 rounded-lg p-1 flex">
+          <button 
+            onClick={() => { setFase('14dias'); setActiveDayIndex(0); }}
+            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${fase === '14dias' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}
+          >
+            Início (14 Dias)
+          </button>
+          <button 
+            onClick={() => { setFase('continua'); setActiveDayIndex(0); }}
+            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${fase === 'continua' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}
+          >
+            Rotina (Semanal)
+          </button>
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-100 tracking-tight">O que fazer hoje</h2>
-        <select 
-          value={fase} 
-          onChange={(e) => setFase(e.target.value as any)}
-          className="bg-gray-900 border border-gray-800 text-sm text-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-gray-700"
+      {/* Day Navigation */}
+      <div className="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-6 shadow-sm">
+        <button 
+          onClick={prevDay} 
+          disabled={activeDayIndex === 0}
+          className="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
         >
-          <option value="14dias">Plano 14 Dias</option>
-          <option value="continua">Rotina Contínua</option>
-        </select>
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        
+        <div className="text-center">
+          <div className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1 flex items-center justify-center gap-1.5">
+            <CalendarDays className="w-3.5 h-3.5" />
+            {fase === '14dias' ? `Dia ${currentDayData.day} de 14` : 'Agenda'}
+          </div>
+          <div className="font-bold text-gray-100 text-lg">
+            {currentDayData.title.split(': ')[1] || currentDayData.title}
+          </div>
+        </div>
+
+        <button 
+          onClick={nextDay} 
+          disabled={activeDayIndex === maxDays - 1}
+          className="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      </div>
+
+      <div className="mb-4">
+        <p className="text-xs text-gray-400 font-medium">
+          * Desenhado para levar no máximo <strong>4 horas</strong> por dia. Foco na execução rápida.
+        </p>
       </div>
 
       <div className="space-y-3">
-        {tasksToShow.map((task, idx) => {
+        {currentDayData.tasks.map((task, idx) => {
           const taskKey = `${prefix}${idx}`;
           const isDone = completed.includes(taskKey);
           return (
@@ -69,15 +124,15 @@ export default function HomeTab() {
               onClick={() => toggleTask(taskKey)}
               className={`w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all ${
                 isDone 
-                  ? 'bg-gray-900/50 border-gray-800/50' 
+                  ? 'bg-gray-900/40 border-gray-800/40' 
                   : 'bg-gray-900 border-gray-700 shadow-sm'
               }`}
             >
               <div className="mt-0.5 shrink-0">
                 {isDone ? (
-                  <CheckCircle2 className="w-5 h-5 text-gray-500" />
+                  <CheckCircle2 className="w-5 h-5 text-indigo-500" />
                 ) : (
-                  <Circle className="w-5 h-5 text-gray-400" />
+                  <Circle className="w-5 h-5 text-gray-600" />
                 )}
               </div>
               <span className={`text-sm font-medium leading-relaxed ${isDone ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
@@ -86,6 +141,20 @@ export default function HomeTab() {
             </button>
           );
         })}
+      </div>
+      
+      {/* Progress Indicator */}
+      <div className="mt-8">
+        <div className="flex justify-between text-xs font-bold text-gray-500 mb-2">
+          <span>Progresso do Dia</span>
+          <span>{currentDayData.tasks.filter((_, i) => completed.includes(`${prefix}${i}`)).length} / {currentDayData.tasks.length}</span>
+        </div>
+        <div className="h-2 w-full bg-gray-900 rounded-full overflow-hidden border border-gray-800">
+          <div 
+            className="h-full bg-indigo-500 transition-all duration-500 ease-out"
+            style={{ width: `${(currentDayData.tasks.filter((_, i) => completed.includes(`${prefix}${i}`)).length / currentDayData.tasks.length) * 100}%` }}
+          />
+        </div>
       </div>
     </div>
   );
