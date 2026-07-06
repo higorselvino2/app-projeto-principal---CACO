@@ -60,19 +60,19 @@ export default function HomeTab() {
   const prefix = fase === '14dias' ? `14d_day${currentDayData.day}_` : `cont_day${currentDayData.day}_`;
 
   return (
-    <div className="p-6 pb-20 bg-gray-950 min-h-full">
+    <div className="p-6 pb-20 bg-stone-950 min-h-full">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-xl font-bold text-gray-100 tracking-tight">O que fazer hoje</h2>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-1 flex">
+        <h2 className="text-xl font-bold text-stone-100 tracking-tight">O que fazer hoje</h2>
+        <div className="bg-stone-900 border border-stone-800 rounded-sm p-1 flex">
           <button 
             onClick={() => { setFase('14dias'); setActiveDayIndex(0); }}
-            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${fase === '14dias' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}
+            className={`px-3 py-1.5 text-xs font-bold rounded-sm transition-colors ${fase === '14dias' ? 'bg-amber-600 text-stone-950' : 'text-stone-400 hover:text-stone-200'}`}
           >
             Início (14 Dias)
           </button>
           <button 
             onClick={() => { setFase('continua'); setActiveDayIndex(0); }}
-            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${fase === 'continua' ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}
+            className={`px-3 py-1.5 text-xs font-bold rounded-sm transition-colors ${fase === 'continua' ? 'bg-amber-600 text-stone-950' : 'text-stone-400 hover:text-stone-200'}`}
           >
             Rotina (Semanal)
           </button>
@@ -80,21 +80,21 @@ export default function HomeTab() {
       </div>
 
       {/* Day Navigation */}
-      <div className="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-6 shadow-sm">
+      <div className="flex items-center justify-between bg-stone-900 border border-stone-800 rounded-md p-4 mb-6">
         <button 
           onClick={prevDay} 
           disabled={activeDayIndex === 0}
-          className="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+          className="p-2 text-stone-400 hover:text-white disabled:opacity-30 transition-colors"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
         
         <div className="text-center">
-          <div className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1 flex items-center justify-center gap-1.5">
+          <div className="text-[10px] font-mono text-amber-500 uppercase tracking-widest mb-1 flex items-center justify-center gap-1.5">
             <CalendarDays className="w-3.5 h-3.5" />
             {fase === '14dias' ? `Dia ${currentDayData.day} de 14` : 'Agenda'}
           </div>
-          <div className="font-bold text-gray-100 text-lg">
+          <div className="font-bold text-stone-100 text-base">
             {currentDayData.title.split(': ')[1] || currentDayData.title}
           </div>
         </div>
@@ -102,19 +102,19 @@ export default function HomeTab() {
         <button 
           onClick={nextDay} 
           disabled={activeDayIndex === maxDays - 1}
-          className="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+          className="p-2 text-stone-400 hover:text-white disabled:opacity-30 transition-colors"
         >
           <ChevronRight className="w-6 h-6" />
         </button>
       </div>
 
       <div className="mb-4">
-        <p className="text-xs text-gray-400 font-medium">
+        <p className="text-xs text-stone-400 font-medium">
           * Desenhado para levar no máximo <strong>4 horas</strong> por dia. Foco na execução rápida.
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {currentDayData.tasks.map((task, idx) => {
           const taskKey = `${prefix}${idx}`;
           const isDone = completed.includes(taskKey);
@@ -122,20 +122,20 @@ export default function HomeTab() {
             <button
               key={taskKey}
               onClick={() => toggleTask(taskKey)}
-              className={`w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all ${
+              className={`w-full flex items-start gap-3 p-4 rounded-md border text-left transition-colors ${
                 isDone 
-                  ? 'bg-gray-900/40 border-gray-800/40' 
-                  : 'bg-gray-900 border-gray-700 shadow-sm'
+                  ? 'bg-stone-900/30 border-stone-800/50' 
+                  : 'bg-stone-900 border-stone-800 hover:bg-stone-800/80'
               }`}
             >
               <div className="mt-0.5 shrink-0">
                 {isDone ? (
-                  <CheckCircle2 className="w-5 h-5 text-indigo-500" />
+                  <CheckCircle2 className="w-5 h-5 text-amber-600" />
                 ) : (
-                  <Circle className="w-5 h-5 text-gray-600" />
+                  <Circle className="w-5 h-5 text-stone-600" />
                 )}
               </div>
-              <span className={`text-sm font-medium leading-relaxed ${isDone ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
+              <span className={`text-sm leading-relaxed ${isDone ? 'text-stone-500 line-through' : 'text-stone-200'}`}>
                 {task}
               </span>
             </button>
@@ -145,13 +145,13 @@ export default function HomeTab() {
       
       {/* Progress Indicator */}
       <div className="mt-8">
-        <div className="flex justify-between text-xs font-bold text-gray-500 mb-2">
-          <span>Progresso do Dia</span>
+        <div className="flex justify-between text-xs font-mono text-stone-500 mb-2">
+          <span>PROGRESSO</span>
           <span>{currentDayData.tasks.filter((_, i) => completed.includes(`${prefix}${i}`)).length} / {currentDayData.tasks.length}</span>
         </div>
-        <div className="h-2 w-full bg-gray-900 rounded-full overflow-hidden border border-gray-800">
+        <div className="h-1.5 w-full bg-stone-900 rounded-none overflow-hidden border border-stone-800">
           <div 
-            className="h-full bg-indigo-500 transition-all duration-500 ease-out"
+            className="h-full bg-amber-600 transition-all duration-500 ease-out"
             style={{ width: `${(currentDayData.tasks.filter((_, i) => completed.includes(`${prefix}${i}`)).length / currentDayData.tasks.length) * 100}%` }}
           />
         </div>
